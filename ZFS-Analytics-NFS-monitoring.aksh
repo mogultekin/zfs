@@ -1,0 +1,48 @@
+cd /
+analytics worksheets
+script
+var worksheetName="NFS Monitoring";
+var stats=[
+"cpu.utilization",
+"nfs3.bytes[share]",
+"nfs4.bytes[share]",
+"nfs3.bytes[client]",
+"nfs4.bytes[client]",
+"nfs3.bytes[file]",
+"nfs4.bytes[file]",
+"cap.percentused[pool]",
+"io.ops[op]",
+"nfs3.ops[op]",
+"nfs4.ops[op]",
+"io.disks[utilization]",
+"io.utilization[disk]",
+"nfs3.ops[share]",
+"nfs4.ops[share]",
+"nfs3.ops[client]",
+"nfs4.ops[client]",
+"tcp.retransmissions"
+];
+var before=list();
+for(var i=0;i<before.length;i++){
+    run("select "+before[i]);
+    var name=get("name");
+    run("done");
+    if(name==worksheetName) throw "Worksheet already exists";
+}
+run('create "'+worksheetName+'"');
+var after=list();
+var id="";
+for(var i=0;i<after.length;i++){
+    if(before.indexOf(after[i])==-1) id=after[i];
+}
+if(!id) throw "Worksheet ID not found";
+run("select "+id);
+for(var i=0;i<stats.length;i++){
+    run("dataset");
+    set("name",stats[i]);
+    set("seconds",60);
+    run("commit");
+    printf("ADDED: %s\n",stats[i]);
+}
+.
+show
