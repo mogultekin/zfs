@@ -1,0 +1,37 @@
+cd /
+configuration alerts actions
+script
+var hostname="ZFSAPP";
+var email="mert@ogultekin.com";
+var categories=[
+["cluster","Cluster Alert"],
+["hardware","Hardware Events Alert"],
+["hardware_faults","Hardware Faults Alert"],
+["network","Network Alert"],
+["smf","Services Alert"],
+["zfs_pool","ZFS Pool Alert"],
+["appliance_software","Appliance Software Alert"],
+["analytics","Analytics Alert"]
+];
+for(var i=0;i<categories.length;i++){
+    var before=list();
+    run("create");
+    set("category",categories[i][0]);
+    run("commit");
+    var after=list();
+    var id="";
+    for(var j=0;j<after.length;j++){
+        if(before.indexOf(after[j])==-1) id=after[j];
+    }
+    if(!id) throw "Action ID not found";
+    run("select "+id);
+    run("action");
+    set("handler","email");
+    set("address",email);
+    set("subject",hostname+" "+categories[i][1]);
+    run("commit");
+    run("done");
+    printf("Created %s - %s\n",id,categories[i][0]);
+}
+.
+show
